@@ -1,42 +1,38 @@
-"""ActivityWatch MCP Server - Core server implementation."""
+"""ActivityWatch MCP Server - FastMCP implementation."""
 
+import argparse
+import os
 import sys
 from typing import Any
 
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import TextContent, Tool
-
-from .tools import (
-    get_events_handler,
-    get_events_schema,
-    get_settings_handler,
-    get_settings_schema,
-    list_buckets_handler,
-    list_buckets_schema,
-    query_examples_handler,
-    query_examples_schema,
-    run_query_handler,
-    run_query_schema,
-)
+from fastmcp import FastMCP, Context
+from fastmcp.server.lifespan import lifespan
 
 
-async def serve(api_base: str) -> None:
-    """Run the ActivityWatch MCP server.
+@lifespan
+async def app_lifespan(server: FastMCP) -> Any:
+    """Application lifespan managing api_base configuration.
 
-    Args:
-        api_base: ActivityWatch API base URL (e.g. http://localhost:5600/api/0)
+    Parses command line arguments and environment variables to configure
+    the ActivityWatch API base URL, then yields it in the context.
     """
-    server = Server("mcp-activitywatch")
+    parser = argparse.ArgumentParser(
+        description="ActivityWatch MCP server - connect to your ActivityWatch time tracking data"
+    )
+    parser.add_argument(
+        "--api-base",
+        type=str,
+        help="ActivityWatch API base URL (default: http://localhost:5600/api/0)",
+    )
+
+    args = parser.parse_args()
+    api_base = args.api_base or os.getenv("AW_API_BASE", "http://localhost:5600/api/0")
 
     # Print startup banner to stderr
     print("ActivityWatch MCP Server", file=sys.stderr)
     print("=" * 50, file=sys.stderr)
-    print("Version: 2.0.0", file=sys.stderr)
+    print("Version: 2.1.0 (FastMCP)", file=sys.stderr)
     print(f"API Endpoint: {api_base}", file=sys.stderr)
-    print("Tools: activitywatch-list-buckets, activitywatch-run-query,", file=sys.stderr)
-    print("       activitywatch-get-events, activitywatch-get-settings,", file=sys.stderr)
-    print("       activitywatch-query-examples", file=sys.stderr)
     print("=" * 50, file=sys.stderr)
     print(
         "For help with query format, use 'activitywatch-query-examples' tool",
@@ -44,53 +40,22 @@ async def serve(api_base: str) -> None:
     )
     print(file=sys.stderr)
 
-    @server.list_tools()
-    async def list_tools() -> list[Tool]:
-        """List all available ActivityWatch tools."""
-        return [
-            Tool(
-                name="activitywatch-list-buckets",
-                description="List all ActivityWatch buckets with optional type filtering",
-                inputSchema=list_buckets_schema(),
-            ),
-            Tool(
-                name="activitywatch-query-examples",
-                description="Get examples of properly formatted queries for the ActivityWatch MCP server",
-                inputSchema=query_examples_schema(),
-            ),
-            Tool(
-                name="activitywatch-run-query",
-                description="Run a query in ActivityWatch's query language (AQL)",
-                inputSchema=run_query_schema(),
-            ),
-            Tool(
-                name="activitywatch-get-events",
-                description="Get raw events from an ActivityWatch bucket",
-                inputSchema=get_events_schema(),
-            ),
-            Tool(
-                name="activitywatch-get-settings",
-                description="Get ActivityWatch settings. Can retrieve all settings or a specific key if provided",
-                inputSchema=get_settings_schema(),
-            ),
-        ]
+    yield {"api_base": api_base}
 
-    @server.call_tool()
-    async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
-        """Handle tool calls for ActivityWatch operations."""
-        if name == "activitywatch-list-buckets":
-            return await list_buckets_handler(api_base, arguments)
-        elif name == "activitywatch-query-examples":
-            return await query_examples_handler()
-        elif name == "activitywatch-run-query":
-            return await run_query_handler(api_base, arguments)
-        elif name == "activitywatch-get-events":
-            return await get_events_handler(api_base, arguments)
-        elif name == "activitywatch-get-settings":
-            return await get_settings_handler(api_base, arguments)
-        else:
-            return [TextContent(type="text", text=f"Unknown tool: {name}")]
 
-    options = server.create_initialization_options()
-    async with stdio_server() as (read_stream, write_stream):
-        await server.run(read_stream, write_stream, options, raise_exceptions=True)
+# Create FastMCP instance with lifespan
+mcp = FastMCP(
+    "ActivityWatch",
+    lifespan=app_lifespan,
+)
+
+# Import tools to register them via decorators
+from .tools import (  # noqa: E402
+    list_buckets,
+    get_events,
+    run_query,
+    get_settings,
+    query_examples,
+)
+
+__all__ = ["mcp"]

@@ -1,20 +1,19 @@
-"""ActivityWatch MCP Server - Tools package."""
+"""ActivityWatch MCP Server - Tools package.
 
-from .get_events import get_events_handler, get_events_schema
-from .get_settings import get_settings_handler, get_settings_schema
-from .list_buckets import list_buckets_handler, list_buckets_schema
-from .query_examples import query_examples_handler, query_examples_schema
-from .run_query import run_query_handler, run_query_schema
+All tools are registered via the @mcp.tool decorator in their respective modules.
+This package exports the tool functions primarily for testing purposes.
+"""
+
+from .get_events import get_events
+from .get_settings import get_settings
+from .list_buckets import list_buckets
+from .query_examples import query_examples
+from .run_query import run_query
 
 __all__ = [
-    "list_buckets_handler",
-    "list_buckets_schema",
-    "query_examples_handler",
-    "query_examples_schema",
-    "run_query_handler",
-    "run_query_schema",
-    "get_events_handler",
-    "get_events_schema",
-    "get_settings_handler",
-    "get_settings_schema",
+    "get_events",
+    "get_settings",
+    "list_buckets",
+    "query_examples",
+    "run_query",
 ]

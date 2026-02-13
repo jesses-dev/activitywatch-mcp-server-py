@@ -1,30 +1,19 @@
 """ActivityWatch MCP Server - Query Examples Tool."""
 
-from typing import Any
-
-from mcp.types import TextContent
-from pydantic import BaseModel
+from ..server import mcp
 
 
-class QueryExamplesArgs(BaseModel):
-    """Arguments for query_examples tool (no arguments needed)."""
-
-    pass
-
-
-def query_examples_schema() -> dict[str, Any]:
-    """Return the JSON schema for query_examples tool."""
-    return {"type": "object", "properties": {}}
-
-
-async def query_examples_handler() -> list[TextContent]:
+@mcp.tool(name="activitywatch-query-examples")
+async def query_examples() -> str:
     """Get examples of properly formatted queries for the ActivityWatch MCP server.
 
+    This tool takes no parameters and returns helpful examples showing the correct
+    format for ActivityWatch Query Language (AQL) queries.
+
     Returns:
-        List of TextContent with query examples
+        String with query examples and usage instructions
     """
-    examples = """
-# ActivityWatch MCP Query Examples
+    examples = """# ActivityWatch MCP Query Examples
 
 Here are several examples of properly formatted queries for the ActivityWatch MCP server.
 
@@ -84,7 +73,7 @@ Note that:
 
 ## COMMON ERRORS
 
-### ❌ INCORRECT: Splitting query into multiple array items
+### INCORRECT: Splitting query into multiple array items
 
 ```json
 {
@@ -96,7 +85,7 @@ Note that:
 }
 ```
 
-### ❌ INCORRECT: Not wrapping query in an array
+### INCORRECT: Not wrapping query in an array
 
 ```json
 {
@@ -105,7 +94,7 @@ Note that:
 }
 ```
 
-### ❌ INCORRECT: Double-wrapping query in nested arrays
+### INCORRECT: Double-wrapping query in nested arrays
 
 ```json
 {
@@ -116,7 +105,7 @@ Note that:
 }
 ```
 
-### ✅ CORRECT: Single string with all statements in an array
+### CORRECT: Single string with all statements in an array
 
 ```json
 {
@@ -124,19 +113,6 @@ Note that:
   "query": ["window_events = query_bucket(find_bucket('aw-watcher-window_')); RETURN = window_events;"]
 }
 ```
-
-## NOTE FOR MCP CLIENT DEVELOPERS
-
-If you're developing an MCP client that interacts with this server, be aware that:
-
-1. The server expects `query` to be an array of strings
-2. The server then transforms this to an array of arrays for the ActivityWatch API
-3. Some MCP clients may inadvertently add extra array nesting
-4. The server tries to automatically detect and handle these cases
-
-Potential issues to watch for:
-- The server transforming already-nested arrays (e.g., turning `[["query"]]` into `[[["query"]]]`)
-- Error messages that don't match the actual issue
 
 ## INSTRUCTIONS FOR USERS
 
@@ -146,9 +122,9 @@ When asking an LLM to run a query using the 'activitywatch-run-query' tool in th
 - timeperiods: ['2024-10-28/2024-10-29']
 - query: ['all statements go here in one string separated by semicolons; RETURN = results;']"
 
-⚠️ Important: Make sure you explicitly tell the LLM to put ALL query statements in ONE string inside the array. Do not double-wrap the query in another array.
+Important: Make sure you explicitly tell the LLM to put ALL query statements in ONE string inside the array. Do not double-wrap the query in another array.
 
-⚠️ If you consistently get errors about query format, try modifying your query to include explicit formatting instructions:
+If you consistently get errors about query format, try modifying your query to include explicit formatting instructions:
 
 "Please run this query with the 'activitywatch-run-query' tool using EXACTLY this format:
 {
@@ -157,4 +133,4 @@ When asking an LLM to run a query using the 'activitywatch-run-query' tool in th
 }"
 """
 
-    return [TextContent(type="text", text=examples)]
+    return examples

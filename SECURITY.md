@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-| Version | Supported |
+| Version | Supported          |
 | ------- | ------------------ |
 | < 3.0   | :white_check_mark: |
 | ≥ 3.0   | :white_check_mark: |

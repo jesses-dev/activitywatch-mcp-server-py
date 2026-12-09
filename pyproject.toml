@@ -4,7 +4,7 @@ version = "2.1.0"
 description = "A Model Context Protocol server providing tools to interact with ActivityWatch time tracking data"
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Matt Vogel" }]
+authors = [{ name = "Jesse", email = "jesse@jesses.dev" }]
 keywords = ["activitywatch", "mcp", "llm", "time-tracking", "model-context-protocol"]
 license = { text = "MIT" }
 classifiers = [

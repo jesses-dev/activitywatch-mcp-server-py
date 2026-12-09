@@ -131,3 +131,7 @@ dist
 
 # build artifacts
 *.egg-info/
+
+# build output and OS cruft
+build/
+.DS_Store
